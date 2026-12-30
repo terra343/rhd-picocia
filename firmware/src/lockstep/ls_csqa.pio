@@ -1,0 +1,59 @@
+; PicoCIA: the read responder, pio0 SM1.  It passes a read's register number to Core 1 and drives the byte returned.
+; Copyright (c) 2026, the PicoCIA contributors (Retro Hardware Discord)
+;
+; The SM must start at `top`: at offset 0 it would answer an access that never happened.
+
+.define PIN_IDX_CS 5
+
+.pio_version 1
+.program ls_csq_arm
+rw:
+    mov osr, pins
+    out y, 1                   ; R/W
+    jmp !y top                 ; a write: leave D0 to D7 to the CPU
+    in osr, 4                  ; the register number
+    push noblock
+    pull block
+    out pins, 8                ; set before the pins are driven, so no wrong byte shows
+    mov pindirs, ~null
+    wait 1 pin PIN_IDX_CS
+    mov pindirs, null
+.wrap_target
+top:
+    wait 1 pin PIN_IDX_CS      ; one access per select
+    wait 0 pin PIN_IDX_CS
+    jmp pin rw
+.wrap                          ; phi2 low: a C64 also pulses /CS here, with no access
+
+% c-sdk {
+#include "hardware/pio.h"
+#include "pico/assert.h"
+#include "bus_pins.h"
+
+_Static_assert(PIN_CS - PIN_RW == 5 && PIN_RS0 - PIN_RW == 1, "ls_csq_arm: R/W, RS0 - 3, /CS contiguous from GPIO29");
+_Static_assert(PIN_PHI2 == 20 && BUS_PIO_GPIO_BASE == 16, "the arm's JMP_PIN is phi2 inside pio0's window at base 16");
+
+static inline void ls_csq_arm_program_init(PIO pio, uint sm, uint offset) {
+    hard_assert(pio_get_gpio_base(pio) == BUS_PIO_GPIO_BASE);
+    pio_sm_config c = ls_csq_arm_program_get_default_config(offset);
+    sm_config_set_in_pins(&c, PIN_RW);
+    sm_config_set_out_pins(&c, PIN_D0, PIN_D_COUNT);
+    sm_config_set_jmp_pin(&c, PIN_PHI2);
+    sm_config_set_clkdiv(&c, 1.0F);
+    sm_config_set_in_shift(&c, false, false, 32);
+    sm_config_set_out_shift(&c, true, false, 32);
+    for (uint i = 0; i < PIN_D_COUNT; i++) {
+        pio_gpio_init(pio, PIN_D0 + i);
+    }
+    pio_sm_set_consecutive_pindirs(pio, sm, PIN_D0, PIN_D_COUNT, false);
+    for (uint i = 0; i < PIN_RS_COUNT; i++) {
+        pio_gpio_init(pio, PIN_RS0 + i);
+    }
+    pio_sm_set_consecutive_pindirs(pio, sm, PIN_RS0, PIN_RS_COUNT, false);
+    pio_gpio_init(pio, PIN_CS);
+    pio_gpio_init(pio, PIN_RW);
+    pio_sm_set_consecutive_pindirs(pio, sm, PIN_CS, 1, false);
+    pio_sm_set_consecutive_pindirs(pio, sm, PIN_RW, 1, false);
+    pio_sm_init(pio, sm, offset + ls_csq_arm_wrap_target, &c);
+}
+%}

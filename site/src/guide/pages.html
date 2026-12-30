@@ -1,0 +1,197 @@
+<!-- The CIAgnostics user guide, one <section> to a page.  src/guide.mjs turns it into the pages under /ciagnostics/:
+     #id links go to that section's page, and pictures come from public/media/ciagnostics/. -->
+<section id="start" data-slug="" data-group="Getting started">
+<h1>Start CIAgnostics</h1>
+<p class="lead">CIAgnostics tests the two CIAs in your Commodore 64, whether they're original 6526s or PicoCIAs.</p>
+<h2>What you need</h2>
+<ul>
+<li>A Commodore 64 with a CIA in both sockets.</li>
+<li>A cartridge that can run EasyFlash files.  We use a Kung Fu Flash.</li>
+<li>CIAgnostics itself, from <a href="https://picocia.com/#ciagnostics">picocia.com</a>.  Use the version with the same number as your PicoCIA firmware.</li>
+</ul>
+<p>You don't need any of the <a href="#plugs">test plugs</a> to get started.</p>
+<h2>Start it</h2>
+<ol>
+<li>Copy the CIAgnostics file to your cartridge's SD card or USB stick.</li>
+<li>Turn the C64 off and fit the cartridge.</li>
+<li>Turn the C64 on and pick CIAgnostics from the cartridge's menu.</li>
+</ol>
+<figure class="shot"><img src="opening.png" width="1416" height="1042" alt="The CIAgnostics opening screen.  Under the PicoCIA logo, U1 and U2 are both PICOCIA with OLD TIMING, the LED is OFF, and it says STARTS BY ITSELF IN 07."><figcaption>The opening screen, with a PicoCIA in each socket.</figcaption></figure>
+<h2>The opening screen</h2>
+<p>There's a line for each socket, which tells you what CIAgnostics has found there, and a line for the LED.</p>
+<div class="table-wrap"><table><thead><tr><th>On the screen</th><th>What it means</th></tr></thead><tbody>
+<tr><td><code>PICOCIA</code></td><td>There's a PicoCIA in the socket</td></tr>
+<tr><td><code>6526</code></td><td>There's an original chip in the socket, whichever kind it is</td></tr>
+<tr><td><code>OLD TIMING</code></td><td>It behaves like the original 6526</td></tr>
+<tr><td><code>NEW TIMING</code></td><td>It behaves like the later 8521, which was also sold as a 6526 or a 6526A</td></tr>
+<tr><td><code>LED</code></td><td>Whether the LED on your PicoCIA is <code>ON</code> or <code>OFF</code>.  <code>MIXED</code> means that you have two, and only one of them is on</td></tr>
+</tbody></table></div>
+<p>Press <kbd>SPACE</kbd> or <kbd>D</kbd> to go to the menu.  If you don't press anything for 10 seconds, every test runs once by itself.  That way, you can still test a C64 with a dead keyboard.</p>
+</section>
+
+<section id="run" data-slug="run-the-tests" data-group="Getting started">
+<h1>Run the tests</h1>
+<p class="lead">One pass tests everything on both chips, and it takes about 20 seconds.</p>
+<h2>Test everything once</h2>
+<ol>
+<li>On the opening screen, press <kbd>SPACE</kbd> to go to the menu.</li>
+<li>Press <kbd>S</kbd>.  The tests run from the top of the list to the bottom, first on U1 and then on U2.</li>
+<li>When it says <code>FINISHED</code>, <a href="#read">read the results</a>.</li>
+</ol>
+<p>This is enough to show that a chip is working.</p>
+<h2>Test everything many times</h2>
+<p>Some faults come and go, so one pass can miss them.  It's also worth doing if you've changed the firmware.</p>
+<ol>
+<li>On the menu, press <kbd>M</kbd>.</li>
+<li>Type the number of passes, from 1 to 100.  If you don't type one, it's 20, which takes about 7 minutes.</li>
+<li>Press <kbd>RETURN</kbd> to start.</li>
+</ol>
+<figure class="shot"><img src="menu.png" width="1416" height="1042" alt="The CIAgnostics menu.  Run everything has S for a single pass and M for multiple, set to 20 passes.  Run single test lists 13 tests, and five of them have a star."><figcaption>The menu, with every test you can run.</figcaption></figure>
+<h2>The keys</h2>
+<div class="table-wrap"><table><thead><tr><th>To do this</th><th>Press</th></tr></thead><tbody>
+<tr><td>Stop, once the test that's running has finished</td><td><kbd>SPACE</kbd></td></tr>
+<tr><td>Run the same thing again, when it's finished</td><td><kbd>SPACE</kbd></td></tr>
+<tr><td>See the list of everything that's failed</td><td><kbd>R</kbd></td></tr>
+<tr><td>Go back to the menu</td><td><kbd>Q</kbd></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="read" data-slug="read-the-results" data-group="Getting started">
+<h1>Read the results</h1>
+<p class="lead">Every reading is compared with one we took from an original chip in a real C64.</p>
+<figure class="shot"><img src="results.png" width="1416" height="1042" alt="The CIAgnostics test page after one pass.  Every test says OK for U1 and U2, apart from RESET STATE, which says INFO, and two rows that say PART for U1."><figcaption>One pass with a PicoCIA in each socket.  The keyboard plug isn't fitted, so two of U1's tests say <code>PART</code>.</figcaption></figure>
+<h2>What each word means</h2>
+<div class="table-wrap"><table><thead><tr><th>On the screen</th><th>What it means</th></tr></thead><tbody>
+<tr><td><code>OK</code></td><td>Every reading was right</td></tr>
+<tr><td><code>PART</code></td><td>Every reading it took was right, but some need a <a href="#plugs">plug</a> that isn't fitted</td></tr>
+<tr><td><code>BAD 3</code></td><td>At least one reading was wrong, in 3 of the passes.  It stays there even if a later pass is right</td></tr>
+<tr><td><code>INFO</code></td><td>It took a reading, but there's no right or wrong answer.  <code>RESET STATE</code> always says this, because original chips don't all start up the same way</td></tr>
+<tr><td><code>...</code></td><td>It's running now</td></tr>
+<tr><td><code>--</code></td><td>It hasn't run yet, or it isn't a check for that chip</td></tr>
+</tbody></table></div>
+<p>So <code>PART</code> isn't a fault.  If nothing says <code>BAD</code>, your CIAs have passed.</p>
+<h2>The rest of the page</h2>
+<ul>
+<li><strong>HARNESS:</strong> the plugs it's found are in green, and the ones it hasn't are in grey.</li>
+<li><strong>U1 and U2:</strong> <code>OLD</code> or <code>NEW</code> beside each one is that chip's <a href="#timing">timing</a>.</li>
+<li><strong>TOD:</strong> these are the two chips' own clocks.  They should both keep counting.</li>
+<li><strong>PASS:</strong> this is the pass it's on, and how many there'll be.  <code>BAD PASSES</code> appears beside it if any of them had a failure.</li>
+</ul>
+</section>
+
+<section id="timing" data-slug="settings" data-group="Using CIAgnostics">
+<h1>Change the timing or the LED</h1>
+<p class="lead">You can choose which kind of 6526 PicoCIA behaves like, and whether its LED is on.</p>
+<h2>Old or new timing</h2>
+<p>PicoCIA can behave like either kind of 6526, and you can set each socket separately.</p>
+<p>Commodore changed the CIA around 1986.  A new chip's timer interrupts come one cycle sooner than an old one's, and that's the main difference.</p>
+<ul>
+<li><strong>Old timing</strong> is the original 6526.  It's how PicoCIA is set to begin with, and it's a good choice for nearly everyone.</li>
+<li><strong>New timing</strong> is the later 8521.  Choose it if you have a program that needs a new chip, or you want PicoCIA to match the chip it's replacing.</li>
+</ul>
+<p>In everyday use you're unlikely to notice which one you have, and the two sockets don't have to match.</p>
+<h2>Change the timing</h2>
+<ol>
+<li>On the opening screen, press <kbd>1</kbd> to change U1 or <kbd>2</kbd> to change U2.</li>
+<li>Press <kbd>S</kbd> to save it, or <kbd>A</kbd> to leave things as they were.</li>
+<li>After a save, the C64 restarts in BASIC.  Start CIAgnostics again to check the setting.</li>
+</ol>
+<figure class="shot"><img src="settings.png" width="1416" height="1042" alt="The CIAgnostics opening screen after a change.  U1 is a PicoCIA with NEW TIMING, U2 is a PicoCIA with OLD TIMING, and the keys below are S to save and A to abort."><figcaption>U1 has been changed to new timing, but it isn't saved yet.</figcaption></figure>
+<h2>Turn the LED on or off</h2>
+<p>The LED on the board is off by default.</p>
+<ol>
+<li>On the opening screen, press <kbd>L</kbd>.  If you've fitted two PicoCIAs, it changes both of them.</li>
+<li>Press <kbd>S</kbd> to save it.  The C64 restarts in BASIC, as it does when you change the timing.</li>
+</ol>
+<h2>After you've saved</h2>
+<p>PicoCIA keeps its settings when you turn the C64 off.  An original chip can't be changed, so <code>CHANGE</code> only appears when there's a PicoCIA fitted.</p>
+</section>
+
+<section id="plugs" data-slug="plugs" data-group="Using CIAgnostics">
+<h1>Fit the plugs</h1>
+<p class="lead">Some tests send a signal out of one connector and check that it arrives at another, so they need a set of test plugs.</p>
+<p>They're the ones from a Commodore 586220 diagnostic harness.  We use <a href="https://github.com/RetroNynjah/586220-C64-Diagnostic-Harness">RetroNynjah's design</a>, and the files are there if you'd like to make your own.</p>
+<h2>Fit them</h2>
+<ol>
+<li>Turn the C64 off.</li>
+<li>Fit the plugs you have.  You don't need all of them.</li>
+<li>Turn the C64 on and start CIAgnostics.</li>
+<li>Check that each plug you've fitted is green on the <code>HARNESS</code> line.</li>
+</ol>
+<h2>What each plug is for</h2>
+<div class="table-wrap"><table><thead><tr><th>On the screen</th><th>Where it goes</th><th>What it adds</th></tr></thead><tbody>
+<tr><td><code>USER</code></td><td>The user port</td><td>The serial port tests, and parts of several others.  Start with this one if you only have one</td></tr>
+<tr><td><code>KEYB</code></td><td>Inside the C64, in place of the keyboard</td><td>U1's port pins, and the timer signals on two of them</td></tr>
+<tr><td><code>CTRL</code></td><td>The joystick ports</td><td>The joystick lines</td></tr>
+<tr><td><code>CASS</code></td><td>The cassette port</td><td>The cassette lines</td></tr>
+<tr><td><code>SERIAL</code></td><td>The disk drive port</td><td>The disk drive lines</td></tr>
+</tbody></table></div>
+<h2>With the keyboard plug fitted</h2>
+<p>The keyboard plug takes the place of the keyboard, so you can't press any keys.  Every test runs once by itself after 10 seconds, and then the results stay on the screen.  To run it again, turn the C64 off and on.</p>
+</section>
+
+<section id="single" data-slug="one-test" data-group="Using CIAgnostics">
+<h1>Run one test</h1>
+<p class="lead">If one thing is failing, you can run that test by itself and see exactly which part of it is wrong.</p>
+<h2>Pick a test</h2>
+<ol>
+<li>On the menu, press <kbd>T</kbd>.</li>
+<li>Type the test's number and press <kbd>RETURN</kbd>.</li>
+<li>Type how many passes you'd like and press <kbd>RETURN</kbd> again.</li>
+</ol>
+<p>A star beside a test means that it needs the <a href="#plugs">plugs</a> for all of its checks.</p>
+<h2>What you see</h2>
+<p>There's a row for each check inside the test, with the same words as on the <a href="#read">main page</a>.  If one has failed, the latest wrong reading is underneath.</p>
+<figure class="shot"><img src="one-test.png" width="1416" height="1042" alt="The CIAgnostics page for one test, ONE-SHOT, after one pass.  Each check inside it says OK for U1 and U2."><figcaption>The one-shot timer test on its own.</figcaption></figure>
+<div class="table-wrap"><table><thead><tr><th>On the screen</th><th>What it means</th></tr></thead><tbody>
+<tr><td><code>LAST BAD</code></td><td>The check that failed, and on which chip</td></tr>
+<tr><td><code>CASE</code></td><td>Which reading in that check it was</td></tr>
+<tr><td><code>READ</code></td><td>What the chip answered</td></tr>
+<tr><td><code>EXPECTED</code></td><td>What an original chip answers</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="bad" data-slug="if-something-is-bad" data-group="Help">
+<h1>If something's BAD</h1>
+<p class="lead">Take a photo of the results first, and then find out whether it's the chip or the C64.</p>
+<h2>Get the details</h2>
+<p>Press <kbd>R</kbd> for a list of every wrong reading, with the chip, the test, what it answered and what it should have been.  <kbd>SPACE</kbd> turns the page, and any other key goes back.  A photo of that list is all we need to look into it.</p>
+<h2>Find out where the fault is</h2>
+<ol>
+<li>Turn the C64 off and take out any plugs.  Run the tests again, in case it was a plug.</li>
+<li>If both of your CIAs are in sockets, turn the C64 off, swap them over and run the tests again.</li>
+<li>If the fault moves with the chip, it's the chip.  If it stays with the socket, look at the socket and the rest of the C64.</li>
+</ol>
+<p>If it's a PicoCIA that's failing, please <a href="https://github.com/theretroloft/rhd-picocia/issues/new?template=report-a-fault.yml">report it</a> and add your photo.</p>
+<h2>Other things you might see</h2>
+<div class="table-wrap"><table><thead><tr><th>What you see</th><th>What to do</th></tr></thead><tbody>
+<tr><td>A PicoCIA shows as <code>6526</code></td><td>Its firmware is older than v1.1.1.  <a href="https://github.com/theretroloft/rhd-picocia/blob/main/docs/getting-started.md">Update it</a> and try again</td></tr>
+<tr><td><code>NOT SEEN</code> in red beside a PicoCIA</td><td>It isn't behaving the way it's set.  Save the <a href="#timing">timing</a> again, and report it if it comes back</td></tr>
+<tr><td><code>NO RESTART: SWITCH IT OFF AND ON</code></td><td>The setting has been sent, but the C64 didn't restart.  Turn it off and on yourself</td></tr>
+<tr><td><code>KEYBOARD PLUG FITTED: NO KEYS</code></td><td>The keyboard plug is in the way of the keyboard.  Turn the C64 off and take it out if you'd like to use the keys</td></tr>
+<tr><td>The border turns a solid colour and nothing else happens</td><td>The C64's memory has failed its check, so the tests can't run.  It isn't a CIA fault</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="checks" data-slug="what-it-checks" data-group="Help">
+<h1>What each test checks</h1>
+<p class="lead">The tests run in this order, and the numbers are the ones to type when you <a href="#single">run one test</a>.</p>
+<div class="table-wrap"><table><thead><tr><th>No.</th><th>Test</th><th>What it checks</th></tr></thead><tbody>
+<tr><td></td><td><code>RESET STATE</code></td><td>What's in the chip's registers when the C64 has just been reset.  You can't run this one by itself</td></tr>
+<tr><td>1</td><td><code>REGISTERS</code></td><td>That what's written to the chip can be read back</td></tr>
+<tr><td>2</td><td><code>TIMER A</code></td><td>That the timer counts, reloads and sets its flag in the right cycle</td></tr>
+<tr><td>3</td><td><code>TIMER B</code></td><td>The same for the other timer</td></tr>
+<tr><td>4</td><td><code>ONE-SHOT</code></td><td>That a timer set to run once stops when it should, and starts again when it's told to</td></tr>
+<tr><td>5</td><td><code>CASCADE/CNT</code></td><td>That one timer can count the other, or count pulses arriving on the CNT pin</td></tr>
+<tr><td>6</td><td><code>PB6/PB7 OUT</code></td><td>The signals that the timers can send out on two of the port pins</td></tr>
+<tr><td>7</td><td><code>ICR/MASK</code></td><td>That each interrupt flag is set and cleared properly, and can be turned on and off</td></tr>
+<tr><td>8</td><td><code>IRQ/NMI</code></td><td>That an interrupt reaches the processor in the right cycle, and only once</td></tr>
+<tr><td>9</td><td><code>$0D POLL</code></td><td>That a program reading the interrupt register over and over sees each flag exactly once</td></tr>
+<tr><td>10</td><td><code>TOD</code></td><td>That the clock keeps time, and rolls over properly from seconds to minutes to hours</td></tr>
+<tr><td>11</td><td><code>TOD ALARM</code></td><td>That the alarm goes off when it should, and not at any other time</td></tr>
+<tr><td>12</td><td><code>SERIAL PORT</code></td><td>That the two chips can send bytes to each other, in both directions</td></tr>
+<tr><td>13</td><td><code>PORTS</code></td><td>That each port pin can be driven and read, including through the plugs</td></tr>
+</tbody></table></div>
+<p>CIAgnostics only tests the CIAs.  It doesn't test the memory, the graphics or the sound, and it can't help if the C64 is too poorly to start a cartridge.</p>
+<p>There's more about the chip in <a href="https://github.com/theretroloft/rhd-picocia/blob/main/docs/the-6526-cia.md">the 6526 Complex Interface Adapter</a>, and about how we use these tests in <a href="https://github.com/theretroloft/rhd-picocia/blob/main/docs/testing.md">how we test</a>.</p>
+</section>

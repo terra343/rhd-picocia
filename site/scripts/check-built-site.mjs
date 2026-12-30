@@ -1,11 +1,12 @@
 // Checks dist/ before it is deployed: no open [PLACEHOLDERS], no draft
-// markers, every in-page link lands, nothing loaded from another site except
+// markers, every link within the site lands, nothing loaded from another site except
 // the YouTube player, no inline script but the menu's one line, no symbolic
 // links, and the photo under 300 KB.  PICOCIA_ALLOW_PLACEHOLDERS=1 turns the
 // placeholder check into a warning, for a review build only.
 // PICOCIA_CHECK_DOWNLOADS=1 also fetches every release download link and
-// fails on any that doesn't answer, so a page is never deployed with dead
-// downloads.
+// every document linked in the public repository, and fails on any that
+// doesn't answer, so a page is never deployed with dead downloads or links
+// to documents that aren't public yet.
 import { lstatSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'node-html-parser';
@@ -35,6 +36,10 @@ for (const file of all.filter((f) => f.endsWith('.html'))) {
     const id = a.getAttribute('href').slice(1);
     if (!ids.has(id)) problems.push(`${file}: link to #${id}, which isn't on the page`);
   }
+  for (const el of doc.querySelectorAll('a[href^="/"], img[src^="/"]')) {
+    const path = (el.getAttribute('href') ?? el.getAttribute('src')).split('#')[0];
+    if (!all.includes(join(DIST, path.endsWith('/') ? path + 'index.html' : path))) problems.push(`${file}: ${path} isn't in the site`);
+  }
   for (const el of doc.querySelectorAll('script, link[rel=stylesheet], link[rel=preload], img, iframe, source')) {
     const url = el.getAttribute('src') ?? el.getAttribute('href') ?? '';
     // Structured data for search engines is data, never run.
@@ -51,8 +56,12 @@ for (const file of all.filter((f) => f.endsWith('.css'))) {
 }
 if (process.env.PICOCIA_CHECK_DOWNLOADS === '1') {
   const urls = new Set();
+  const documents = new Set();
   for (const file of all.filter((f) => f.endsWith('.html')))
-    for (const a of parse(readFileSync(file, 'utf8')).querySelectorAll('a[href*="/releases/download/"]')) urls.add(a.getAttribute('href'));
+    for (const a of parse(readFileSync(file, 'utf8')).querySelectorAll('a[href*="/releases/download/"], a[href*="/blob/main/"]')) {
+      const href = a.getAttribute('href');
+      (href.includes('/blob/main/') ? documents : urls).add(href);
+    }
   if (!urls.size) problems.push('no release download links to check');
   for (const url of urls) {
     // One byte, not HEAD: the storage a release download redirects to may
@@ -61,6 +70,12 @@ if (process.env.PICOCIA_CHECK_DOWNLOADS === '1') {
     await res.body?.cancel();
     if (!res.ok) problems.push(`download ${url} answers ${res.status}`);
     else console.log(`download ok: ${url}`);
+  }
+  for (const url of documents) {
+    const res = await fetch(url, { redirect: 'follow' }).catch((e) => ({ ok: false, status: e.message }));
+    await res.body?.cancel();
+    if (!res.ok) problems.push(`document ${url} answers ${res.status}`);
+    else console.log(`document ok: ${url}`);
   }
 }
 

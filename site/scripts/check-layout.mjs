@@ -81,7 +81,7 @@ try {
   check('logo is 32px high in the header', Math.round(wide.logo) === 32, `${wide.logo}px`);
   check('nav shown as links at 1280px, no Menu button', wide.menu === 'none');
 
-  for (const [label, target] of [['header Community', '.wide a[href="#community"]'], ['header About', '.wide a[href="#about"]'], ['header Downloads', '.wide a[href="#downloads"]'], ['hero Find out more', '.hero a[href="#about"]'], ['hero Downloads', '.hero a[href="#downloads"]']]) {
+  for (const [label, target] of [...['About', 'Where it works', 'Getting one going', 'Downloads', 'Testing', 'Community'].map((label) => [`header ${label}`, `.wide a[href="#${label.toLowerCase().replaceAll(' ', '-')}"]`]), ['hero Find out more', '.hero a[href="#about"]'], ['hero Downloads', '.hero a[href="#downloads"]']]) {
     await open(1280);
     await page.click(target);
     await new Promise((r) => setTimeout(r, 300));
@@ -125,13 +125,35 @@ try {
   await page.keyboard.press('Enter');
   check('Enter on the Menu button closes it again', !(await page.evaluate(() => document.querySelector('.menu').open)));
 
-  // Footer: at the window's foot on a very tall window, after the content on a short one.
-  await open(1280, 6000);
+  // Footer: at the window's foot on a window taller than the page, after the content on a short one.
+  await open(1280);
+  await open(1280, (await page.evaluate(() => document.documentElement.scrollHeight)) + 1000);
   const tall = await page.evaluate(() => ({ bottom: document.querySelector('.footer').getBoundingClientRect().bottom, vh: innerHeight }));
   check('footer at the bottom of a tall window', Math.abs(tall.bottom - tall.vh) <= 1, `footer ends at ${tall.bottom} of ${tall.vh}`);
   await open(1280, 700);
   const short = await page.evaluate(() => ({ top: document.querySelector('.footer').getBoundingClientRect().top + scrollY, main: document.querySelector('main').getBoundingClientRect().bottom + scrollY }));
   check('footer follows the content on a short window', short.top >= short.main && short.top > 700, `footer at y ${short.top}`);
+
+  // The CIAgnostics guide: every page at each width, and the contents list.
+  await page.goto(`${origin}/ciagnostics/`, { waitUntil: 'networkidle0' });
+  const guide = await page.evaluate(() => [...document.querySelectorAll('.side a')].map((a) => a.getAttribute('href')));
+  check('the guide lists its eight pages', guide.length === 8, `${guide.length}`);
+  for (const path of guide) {
+    for (const width of [320, 375, 1000, 1280]) {
+      await page.setViewport({ width, height: 900 });
+      await page.goto(origin + path, { waitUntil: 'networkidle0' });
+      const g = await page.evaluate(() => ({
+        scroll: document.documentElement.scrollWidth,
+        client: document.documentElement.clientWidth,
+        side: getComputedStyle(document.querySelector('.side')).display !== 'none',
+        pick: getComputedStyle(document.querySelector('.pick')).display !== 'none',
+        images: [...document.images].every((i) => i.complete && i.naturalWidth > 0),
+      }));
+      check(`${path} at ${width}px: fits, one contents list, pictures load`, g.scroll <= g.client && g.side !== g.pick && g.images, JSON.stringify(g));
+      if (width === 375 || width === 1280) await page.screenshot({ path: `shots/guide-${path.split('/').at(-2)}-${width}.png`, fullPage: true });
+    }
+  }
+  await open(1280, 700);
 
   const player = await page.evaluate(() => {
     const f = document.querySelector('.video iframe');

@@ -1,0 +1,48 @@
+; PicoCIA: the write push, pio0 SM2.  It sends DMA 4 to the table entry for each write's register and byte.
+; Copyright (c) 2026, the PicoCIA contributors (Retro Hardware Discord)
+;
+; X holds the table's address >> 14.
+.pio_version 1
+.program ls_wcnt_rd
+.define PHI2 20
+.wrap_target
+top:
+    wait 1 gpio PHI2
+    wait 0 gpio PHI2
+    jmp pin top                ; /CS high: not an access
+    mov osr, pins              ; must be this soon after the fall, while the 6510 still holds the byte
+    out y, 1                   ; R/W
+    jmp y-- top                ; a read
+    mov isr, x
+    in osr, 4
+    out null, 23               ; skips to D0: the input window wraps, so D0 to D7 are bits 24 to 31
+    in osr, 8
+    in null, 2                 ; times 4; the 14th bit makes the push
+.wrap
+
+% c-sdk {
+#include "bus_pins.h"
+#include "hardware/pio.h"
+
+_Static_assert(PIN_PHI2 == 20 && BUS_PIO_GPIO_BASE == 16, "ls_wcnt_rd's literal: phi2 = gpio 20 (absolute), base 16");
+_Static_assert(PIN_RW == 29 && PIN_RS0 == 30 && PIN_CS == 34 && PIN_D0 == 21,
+               "ls_wcnt_rd: IN base R/W with IN_COUNT 32 wraps D0-D7 to bits 24-31 (base 16)");
+
+static inline bool ls_wcnt_rd_program_init(PIO pio, uint sm, uint offset, uint32_t tbl) {
+    if (pio_get_gpio_base(pio) != 16U || (tbl & 0x3FFFU) != 0U) {
+        return false;
+    }
+    pio_sm_config c = ls_wcnt_rd_program_get_default_config(offset);
+    sm_config_set_in_pins(&c, PIN_RW);
+    sm_config_set_in_pin_count(&c, 32);
+    sm_config_set_jmp_pin(&c, PIN_CS);
+    sm_config_set_in_shift(&c, false, true, 14);
+    sm_config_set_out_shift(&c, true, false, 32);
+    sm_config_set_clkdiv(&c, 1.0F);
+    pio_sm_init(pio, sm, offset, &c);
+    pio_sm_put(pio, sm, tbl >> 14);
+    pio_sm_exec(pio, sm, pio_encode_pull(false, true));
+    pio_sm_exec(pio, sm, pio_encode_mov(pio_x, pio_osr));
+    return true;
+}
+%}

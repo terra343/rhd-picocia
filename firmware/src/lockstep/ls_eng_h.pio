@@ -1,0 +1,56 @@
+; PicoCIA: the timer engines, pio1 SM0 (Timer A) and SM1 (Timer B).
+; Copyright (c) 2026, the PicoCIA contributors (Retro Hardware Discord)
+;
+; X is the counter, Y the latch, and OSR bit 0 the PB toggle, inverted.  PB6 and PB7 are open drain: only the pin's
+; direction may change, never its output value, 0.  The delays are set for 320 MHz.
+.pio_version 1
+.program ls_eng_h
+.origin 0
+.fifo txput
+count:                         ; must be word 0
+    jmp x-- dec
+public hold:
+    mov x, y                   ; the cycle after a reload does not count
+    jmp !x uf                  ; latch 0 underflows again at once
+    mov isr, x [31]
+    jmp publ [31]
+dec:
+    jmp !x uf
+public pubx:
+    mov isr, x
+    mov rxfifo[0], isr
+    jmp top
+public st:                     ; DMA jumps here to stop the timer
+    jmp x-- pubx               ; the last count, already on its way
+    mov x, y                   ; or a reload
+    jmp pubx
+uf:
+    mov isr, ~y                ; bit 31 set says underflow
+    set pindirs, 0 [13]        ; a PB pulse starts
+    irq set 0 rel [31]         ; the underflow's event: must come after ls_dec10's release for a $0D read
+    mov osr, ~osr [15]
+    mov pindirs, osr [31]      ; the PB toggle
+    jmp pin publ               ; continuous; the delays leave time for a write to change this
+public os:
+    irq clear 4 rel            ; one-shot: stops at the latch
+    mov x, y
+publ:
+    mov rxfifo[0], isr         ; publishes late: a write's DMA first copies the last cycle's word
+    jmp top
+public rise:                   ; SM2, at CLKDIV 4, runs these three words: they start the DMA for phi2's rise
+    wait 1 gpio 20
+    wait 0 gpio 20 [30]        ; until both engines are idle
+    in x, 32                   ; -1: the push that starts DMA 7
+held2:
+    jmp pubx [31]
+.wrap_target
+public top:                    ; SM3 runs only the next three words, to end PB7's pulse
+    wait 1 gpio 20
+public w0:
+    wait 0 gpio 20             ; a write's DMA may EXEC on the engine only while it waits here
+    set pindirs, 1             ; a PB pulse ends
+    irq clear 0 rel            ; the last underflow's event ends
+    mov pc, ~status            ; running: word 0.  Stopped: word 31
+.wrap
+public held:                   ; must be word 31
+    jmp held2 [31]             ; stopped: publishes late too

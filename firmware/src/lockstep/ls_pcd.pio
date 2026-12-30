@@ -1,0 +1,45 @@
+; PicoCIA: the /PC pin.  Low for one cycle after any read or write of port B.
+; The decoder sets a flag for each access; this drives the pin from it, 97 ns after phi2 falls.
+; Copyright (c) 2026, the PicoCIA contributors (Retro Hardware Discord)
+.pio_version 1
+.program ls_pcd
+.define PHI2 20
+.define PUBLIC LS_PC_FLAG 7
+.wrap_target
+    wait 1 gpio PHI2
+    wait 0 gpio PHI2 [27]   ; the delay is set for 320 MHz
+    mov pins, ~status       ; low if the flag is set
+    irq clear LS_PC_FLAG
+.wrap
+
+% c-sdk {
+#include "hardware/gpio.h"
+#include "hardware/pio.h"
+#include "bus_pins.h"
+
+_Static_assert(PIN_PHI2 == 20 && BUS_PIO_GPIO_BASE == 16, "ls_pcd's PHI2 is GPIO20, inside the window at base 16");
+
+// Sets up every bus pad as an input, then /PC.  Call this first: other code takes some of these pads over later.
+// Each pad needs pio_gpio_init(): without it the RP2350 keeps the pad isolated and it always reads 0.
+static inline void ls_pcd_program_init(PIO pio, uint sm, uint offset, uint flag) {
+    for (uint i = 0; i < CAP_WIDTH; i++) {
+        pio_gpio_init(pio, CAP_IN_BASE + i);
+        gpio_set_input_hysteresis_enabled(CAP_IN_BASE + i, true);
+    }
+    pio_sm_set_consecutive_pindirs(pio, sm, CAP_IN_BASE, CAP_WIDTH, false);
+    gpio_pull_up(PIN_CNT);
+    gpio_pull_up(PIN_SP);
+    gpio_pull_up(PIN_FLAG);
+
+    pio_sm_config c = ls_pcd_program_get_default_config(offset);
+    sm_config_set_out_pins(&c, PIN_PC, 1);
+    sm_config_set_mov_status(&c, STATUS_IRQ_SET, flag);
+    sm_config_set_clkdiv(&c, 1.0F);
+    pio_sm_init(pio, sm, offset, &c);
+    pio_sm_set_pins_with_mask64(pio, sm, 1ULL << PIN_PC, 1ULL << PIN_PC);
+    pio_sm_set_pindirs_with_mask64(pio, sm, 1ULL << PIN_PC, 1ULL << PIN_PC);
+    pio_gpio_init(pio, PIN_PC);
+    pio->irq = 1u << flag;
+    pio_sm_set_enabled(pio, sm, true);
+}
+%}

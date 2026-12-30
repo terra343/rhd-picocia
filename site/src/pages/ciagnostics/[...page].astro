@@ -1,0 +1,67 @@
+---
+// The CIAgnostics user guide: one page for each section of src/guide/pages.html,
+// with the contents beside it.
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-500.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '../../styles/tokens.css';
+import '../../styles/base.css';
+import '../../styles/page.css';
+import '../../styles/guide.css';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import { groups, pages } from '../../guide.mjs';
+
+export function getStaticPaths() {
+  return pages.map((page, i) => ({ params: { page: page.slug || undefined }, props: { page, previous: pages[i - 1], next: pages[i + 1] } }));
+}
+const { page, previous, next } = Astro.props;
+const title = `${page.title} | CIAgnostics user guide`;
+const url = `https://picocia.com${page.path}`;
+const current = (p) => (p.id === page.id ? 'page' : undefined);
+---
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={page.lead}>
+  <link rel="canonical" href={url}>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="PicoCIA">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:url" content={url}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={page.lead}>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <Header guide />
+
+  <div class="pc-wrap-full docs">
+    <nav class="side" aria-label="CIAgnostics guide">
+      {groups.map((g) => <div><b>{g.name}</b>{g.pages.map((p) => <a href={p.path} aria-current={current(p)}>{p.title}</a>)}</div>)}
+    </nav>
+    <main id="main">
+      <details class="pick">
+        <summary>Pages in this guide</summary>
+        <nav aria-label="CIAgnostics guide">{pages.map((p) => <a href={p.path} aria-current={current(p)}>{p.title}</a>)}</nav>
+      </details>
+      <p class="get"><span>Want it on paper, or offline?</span><a href="/media/ciagnostics/CIAgnostics-user-guide.pdf">Download the guide as a PDF</a></p>
+      <article class="pc-prose">
+        <h1>{page.title}</h1>
+        <Fragment set:html={page.body} />
+      </article>
+      <nav class="pn" aria-label="Previous and next page">
+        {previous ? <a href={previous.path}><span>Previous</span>{previous.title}</a> : <i></i>}
+        {next && <a class="next" href={next.path}><span>Next</span>{next.title}</a>}
+      </nav>
+    </main>
+  </div>
+
+  <Footer guide />
+</body>
+</html>

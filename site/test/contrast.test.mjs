@@ -26,6 +26,7 @@ const PAIRS = [
   ['--pc-ink', '--pc-hover', 4.5, 'secondary button on hover'],
   ['--pc-ink', '--pc-panel', 4.5, 'phone menu links'],
   ['--pc-accent', '--pc-panel', 4.5, 'phone menu link on hover'],
+  ['--pc-accent', '--pc-accent-wash', 4.5, 'current page in the guide'],
   ['--pc-rule-strong', '--pc-ground', 3, 'secondary button and menu button edges'],
   ['--pc-accent', '--pc-ground', 3, 'focus ring'],
   ['--pc-accent', '--pc-panel', 3, 'focus ring in the phone menu'],

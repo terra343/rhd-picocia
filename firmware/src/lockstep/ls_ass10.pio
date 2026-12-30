@@ -1,0 +1,35 @@
+; PicoCIA: the /IRQ state machines on pio2: SM1 /FLAG or an interrupt Core 0 forces, SM2 Timer A, SM3 Timer B.
+; Copyright (c) 2026, the PicoCIA contributors (Retro Hardware Discord)
+;
+; The delays are set for 320 MHz and CLKDIV 2.  OSR holds the address where each SM starts, `ffe` or `top`.
+.pio_version 1
+.program ls_ass10
+.side_set 1 opt
+.define PHI2 20
+.define COPY 43
+.define PUBLIC LS_W0D_FLAG 4
+public ffe:                    ; SM1 for /FLAG
+    wait 1 gpio COPY           ; /FLAG was high at the last sample
+    wait 0 gpio COPY           ; and is low at this one
+public top:                    ; SM2, SM3, and SM1 for a forced interrupt
+    mov y, status              ; the source's event (always true for /FLAG)
+    jmp !y top
+.wrap_target
+public hold:
+    wait 1 gpio PHI2 side 1    ; raises the ICR flag
+    wait 0 gpio PHI2 [7]       ; the fall that decides the interrupt
+    irq prev clear 2 [7]       ; a forced interrupt has been taken
+    mov x, pins [1]            ; high if the cycle just ended was a $0D read
+    jmp x-- out_               ; such a read stops the interrupt
+    wait 0 irq LS_W0D_FLAG     ; a $0D write in that cycle
+    set pins, 1                ; pulls /IRQ low; masked out, this is GPIO47, whose pad is not pio2's
+.wrap
+public kill:                   ; SM3 only: Timer B's interrupt without its flag, for a $0D read in the underflow's cycle
+                               ; (measured on a 6526).  Core 1 must jump here before the underflow, and to `out_` if
+                               ; the next cycle is a $0D read too, which stops the interrupt.
+    wait 0 gpio PHI2 [7]
+    wait 1 gpio PHI2 side 1
+    wait 0 gpio PHI2 [7]       ; the next fall; the delay lets the underflow's event clear first
+    set pins, 1
+public out_:
+    mov pc, osr side 0         ; lowers the ICR flag and starts again

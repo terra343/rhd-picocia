@@ -1,0 +1,34 @@
+; PicoCIA: the late chip's /IRQ state machines on pio2, in place of ls_ass10: IR and /IRQ come with the ICR flag
+; (measured on the two CIAs of a 1990 C64).  SM1 /FLAG or an interrupt Core 0 forces, SM2 Timer A, SM3 Timer B.
+; Copyright (c) 2026, the PicoCIA contributors (Retro Hardware Discord)
+;
+; The delays are set for 320 MHz and CLKDIV 2.  OSR holds the address where each SM starts, `ffe` or `top`.
+.pio_version 1
+.program ls_ass10n
+.side_set 1 opt
+.define PHI2 20
+.define COPY 43
+public ffe:
+    wait 1 gpio COPY
+    wait 0 gpio COPY
+public top:
+    mov y, status
+    jmp !y top
+hold:
+    wait 1 gpio PHI2
+    mov x, pins                ; high in a $0D read
+    jmp x-- late
+    set pins, 1 side 1         ; the flag and /IRQ together
+.wrap_target
+join:
+    wait 0 gpio PHI2 [7]
+    irq prev clear 2 [7]
+    mov x, pins [1]
+    jmp x-- out_               ; a $0D read ends the interrupt
+    wait 1 gpio PHI2
+    set pins, 1
+.wrap
+late:                          ; a $0D read in the flag's own cycle: /IRQ a cycle after the flag
+    jmp join side 1
+out_:
+    mov pc, osr side 0         ; lowers the ICR flag and starts again

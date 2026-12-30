@@ -42,12 +42,15 @@ html{scroll-padding-top:var(--pc-space-5)}
 .hero-photo{margin:0;min-width:0}
 .hero-photo img{display:block;width:100%;height:auto;aspect-ratio:1600/901;object-fit:cover;border:var(--pc-divider) solid var(--pc-rule);border-radius:var(--pc-radius-card);background:var(--pc-panel)}
 
-/* Sheet rows: title column and content column, hairline between rows */
+/* Sheet rows: title column and content column, hairline between rows.  The
+   title stays in view beside a long section. */
 .sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--pc-space-5) var(--pc-space-7);padding-block:var(--pc-space-7);border-top:var(--pc-divider) solid var(--pc-rule)}
-.sheet > h2{font-size:var(--pc-text-h2);letter-spacing:var(--pc-letter-tight)}
+.sheet > h2{position:sticky;top:var(--pc-space-5);align-self:start;font-size:var(--pc-text-h2);letter-spacing:var(--pc-letter-tight)}
 .sheet-body{display:flex;flex-direction:column;gap:var(--pc-space-4);min-width:0}
 .sheet-body > *{margin:0}
 .sheet-body p{max-width:var(--pc-reading-measure)}
+.sheet-body :is(ol,ul){max-width:var(--pc-reading-measure);padding-left:var(--pc-space-5);display:flex;flex-direction:column;gap:var(--pc-space-1)}
+.sheet-body ul{gap:var(--pc-space-3)}
 .sheet-body h3{font-size:var(--pc-text-h3);margin-top:var(--pc-space-4)}
 .sheet-body h3:first-child{margin-top:0}
 .sheet:last-child{padding-bottom:var(--pc-space-8)}
@@ -64,6 +67,15 @@ th,td{text-align:left;vertical-align:top;padding:var(--pc-space-2) var(--pc-spac
 th{border-bottom:var(--pc-divider) solid var(--pc-ink);font-weight:var(--pc-weight-bold)}
 td{border-bottom:var(--pc-divider) solid var(--pc-rule)}
 td code{background:none;padding:0;color:var(--pc-ink-muted);overflow-wrap:anywhere}
+
+/* Known issues: one row each, the title on its own line with its status beneath */
+.sheet-body .issues{list-style:none;max-width:none;padding:0;gap:0;border-top:var(--pc-divider) solid var(--pc-ink)}
+.issues li{display:flex;flex-direction:column;align-items:flex-start;gap:var(--pc-space-2);padding-block:var(--pc-space-4);border-bottom:var(--pc-divider) solid var(--pc-rule)}
+.issue-line{display:flex;flex-wrap:wrap;align-items:center;gap:var(--pc-space-1) var(--pc-space-3);font-size:var(--pc-text-small);color:var(--pc-ink-muted)}
+.status{padding:0 var(--pc-space-3);border-radius:var(--pc-radius-pill);font-weight:var(--pc-weight-medium);background:var(--pc-sunken);color:var(--pc-ink-muted)}
+.status.ok{background:var(--pc-ok-wash);color:var(--pc-ok)}
+.status.wip{background:var(--pc-wip-wash);color:var(--pc-wip)}
+.updated{font-size:var(--pc-text-small);color:var(--pc-ink-muted)}
 
 /* Footer (Footer.astro) */
 .footer{border-top:var(--pc-divider) solid var(--pc-rule);flex-shrink:0}
@@ -84,6 +96,7 @@ td code{background:none;padding:0;color:var(--pc-ink-muted);overflow-wrap:anywhe
   .hero-photo{max-width:var(--pc-photo-max)}
   .hero .buttons{display:flex}
   .sheet{grid-template-columns:minmax(0,1fr);gap:var(--pc-space-4)}
+  .sheet > h2{position:static}
 }
 @media (max-width:600px){
   .hero h1{font-size:var(--pc-text-h2)}

@@ -1,0 +1,59 @@
+name: Report a fault
+description: Tell us about something that doesn't work with PicoCIA.
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling us.  Please check the [known issues](https://picocia.com/#known-issues) first.  If yours is there, add a comment to its issue instead.
+
+        Everyone can read what you write here, so please leave out anything private.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you were running, what you expected and what you saw.  You can drag a photo of the screen into this box.
+    validations:
+      required: true
+  - type: dropdown
+    id: how-often
+    attributes:
+      label: Does it happen every time?
+      options:
+        - Every time
+        - Now and then
+        - It's only happened once
+    validations:
+      required: true
+  - type: input
+    id: machine
+    attributes:
+      label: Which machine is PicoCIA in?
+      description: Include the board number if you know it, and whether it's PAL or NTSC.
+    validations:
+      required: true
+  - type: input
+    id: socket
+    attributes:
+      label: Which socket is it in, and what's in the others?
+  - type: input
+    id: firmware
+    attributes:
+      label: Which firmware version is on the board?
+    validations:
+      required: true
+  - type: textarea
+    id: plugged-in
+    attributes:
+      label: What else is plugged in?
+      description: Cartridges, drives or anything on the user port.
+  - type: dropdown
+    id: original-chip
+    attributes:
+      label: Does the same thing happen with the original chip?
+      options:
+        - It works with the original chip
+        - The original chip does the same
+        - I don't have the original chip, or haven't tried it
+    validations:
+      required: true

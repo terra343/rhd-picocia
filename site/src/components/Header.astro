@@ -6,16 +6,22 @@ import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 import { links } from '../site.mjs';
 
+// `guide` is set on the CIAgnostics guide's pages: the same links, back to the
+// home page, across the guide's wider frame.
+const { guide = false } = Astro.props;
 const items = [
-  ['Community', '#community'],
   ['About', '#about'],
+  ['Where it works', '#where-it-works'],
+  ['Getting one going', '#getting-one-going'],
   ['Downloads', '#downloads'],
+  ['Testing', '#testing'],
+  ['Community', '#community'],
   ['GitHub', links.repo],
-];
+].map(([label, href]) => [label, guide && href.startsWith('#') ? `/${href}` : href]);
 ---
 <header class="header">
-  <div class="pc-wrap bar">
-    <a class="brand" href="#main"><Logo /></a>
+  <div class:list={[guide ? 'pc-wrap-full' : 'pc-wrap', 'bar']}>
+    <a class="brand" href={guide ? '/' : '#main'}><Logo /></a>
     <nav class="wide" aria-label="Main">{items.map(([label, href]) => <a href={href}>{label}</a>)}</nav>
     <details class="menu">
       <summary aria-label="Menu"><span>Menu</span><Icon name="menu" size="large" /></summary>

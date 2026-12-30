@@ -1,0 +1,33 @@
+; PicoCIA: the CNT watcher, pio0 SM3.  A CNT rise sets pio1's flag 3, which the timers that count CNT step on.
+; Copyright (c) 2026, the PicoCIA contributors (Retro Hardware Discord)
+.pio_version 1
+.program ls_cntw
+.define CNT 35
+.wrap_target
+    nop [7]                    ; past pio1 SM3's clear
+    irq next set 3             ; both engines count this at the next fall
+public watch:
+    wait 0 gpio CNT
+    wait 1 gpio CNT            ; runs on into ls_wcnt_rd's two phi2 waits
+.wrap
+
+% c-sdk {
+#include "bus_pins.h"
+#include "hardware/pio.h"
+
+_Static_assert(PIN_CNT == 35 && BUS_PIO_GPIO_BASE == 16, "ls_cntw's literal: CNT = gpio 35 (absolute), base 16");
+
+static inline bool ls_cntw_program_init(PIO pio, uint sm, uint offset, uint busy_pin) {
+    if (pio_get_gpio_base(pio) != 16U) {
+        return false;
+    }
+    pio_sm_config c = ls_cntw_program_get_default_config(offset);
+    sm_config_set_clkdiv(&c, 1.0F);
+    sm_config_set_wrap(&c, offset, offset + 5U);
+    sm_config_set_set_pins(&c, PIN_CNT, 2U); /* CNT and SP, for the serial output's `set pindirs` */
+    pio_sm_init(pio, sm, offset + ls_cntw_offset_watch, &c);
+    pio_sm_set_pins_with_mask64(pio, sm, 1ULL << busy_pin, 1ULL << busy_pin);
+    pio_sm_set_pindirs_with_mask64(pio, sm, 1ULL << busy_pin, 1ULL << busy_pin);
+    return true;
+}
+%}

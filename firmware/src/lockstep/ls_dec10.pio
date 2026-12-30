@@ -1,0 +1,28 @@
+; PicoCIA: the bus capture and decoder, pio2 SM0.  It samples GPIO20 to 39 once at each phi2 fall.
+; Copyright (c) 2026, the PicoCIA contributors (Retro Hardware Discord)
+.pio_version 1
+.program ls_dec10
+.side_set 1 opt
+.define PHI2 20
+.define PUBLIC LS_PC_FLAG 7
+prb:
+    set x, 1                   ; register 1, with /CS low
+    jmp x!=y top
+    irq next set LS_PC_FLAG
+.wrap_target
+public top:
+    wait 1 gpio PHI2
+    wait 0 gpio PHI2
+    mov osr, pins
+    in osr, 20                 ; to the capture ring, by autopush and DMA
+    out null, 9                ; skips phi2 and D0 to D7
+    out x, 1                   ; R/W
+    out y, 5                   ; the register number, and /CS in bit 4
+    out null, 2 side 0         ; skips CNT and SP; ends the last $0D read's mark
+    out pins, 1                ; copies /FLAG to GPIO43, alone: a wider write would move Timer B's ICR flag
+    jmp !x prb                 ; a write
+    set x, 13
+    jmp x!=y prb               ; not a $0D read
+release:
+    set pins, 0 side 1         ; a $0D read: releases /IRQ, lowers both timers' ICR flags and marks the read
+.wrap

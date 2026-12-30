@@ -1,4 +1,4 @@
-// The firmware and board files the Downloads section offers, read at build
+// The firmware, CIAgnostics and board files the Downloads section offers, read at build
 // time from the newest published GitHub Release (pre-releases included).  The
 // release is read from PICOCIA_RELEASE_REPO (CI sets it to the repository it
 // runs in) and linked on the public repository, which carries the same
@@ -29,6 +29,7 @@ const release = await newestRelease();
 const assets = new Set(release?.assets.map((a) => a.name) ?? []);
 const download = (name) => `https://github.com/${PUBLIC}/releases/download/${encodeURIComponent(release.tag_name)}/${encodeURIComponent(name)}`;
 const uf2 = [...assets].filter((n) => n.endsWith('.uf2'));
+const crt = [...assets].filter((n) => n.endsWith('.crt'));
 
 // "21 November 2026", the date in London.
 const longDate = (iso) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' }).format(new Date(iso));
@@ -38,6 +39,8 @@ export const firmware = {
   date: release ? longDate(release.published_at) : '[DATE]',
   url: uf2.length === 1 ? download(uf2[0]) : '[UF2 URL]',
 };
+
+export const ciagnostics = { url: crt.length === 1 ? download(crt[0]) : '[CRT URL]' };
 
 export const hardware = hardwareFiles.map(([label, file]) => ({
   label,

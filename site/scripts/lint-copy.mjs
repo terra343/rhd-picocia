@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-// Exceptions the owner has approved, by exact phrase.
+// Exceptions, by exact phrase.
 const ALLOWED = ['Over to you, Lee!'];
 
 const RULES = [
@@ -19,7 +19,7 @@ const PLACEHOLDER = /\[[A-Z][A-Z0-9 ]*\]/g;
 
 const files = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory() ? files(join(dir, e.name)) : /\.(astro|mjs)$/.test(e.name) ? [join(dir, e.name)] : [],
+    e.isDirectory() ? files(join(dir, e.name)) : /\.(astro|mjs|html)$/.test(e.name) ? [join(dir, e.name)] : [],
   );
 
 // The words a reader sees: text between tags, and the alt, title, aria-label

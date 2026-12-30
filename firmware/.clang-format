@@ -1,0 +1,37 @@
+# The firmware's formatting: LLVM, 4-space indent, 120 columns.
+#
+# Comments are re-indented but never reflowed: they hold tables and column-aligned listings that
+# reflowing would run together. Includes are never sorted: their order is deliberate.
+---
+Language: Cpp
+BasedOnStyle: LLVM
+ColumnLimit: 120
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ContinuationIndentWidth: 4
+AlignAfterOpenBracket: Align
+AlignConsecutiveMacros: Consecutive
+AlignConsecutiveAssignments: false
+AlignEscapedNewlines: Left
+AlignTrailingComments: true
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortCaseLabelsOnASingleLine: false
+BreakBeforeBraces: Attach
+IndentCaseLabels: true
+PointerAlignment: Right
+SpaceAfterCStyleCast: true
+SortIncludes: Never
+ReflowComments: IndentOnly
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^<(stdio|stdlib|string|stdint|stdbool|stddef|assert|inttypes)\.h>'
+    Priority: 1
+  - Regex: '^<(pico|hardware)/'
+    Priority: 2
+  - Regex: '^".*\.pio\.h"'
+    Priority: 4
+  - Regex: '^".*"'
+    Priority: 3
