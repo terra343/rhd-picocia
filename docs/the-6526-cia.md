@@ -158,11 +158,11 @@ Figure 3: /IRQ around a timer underflow in cycle U, drawn by cycle, not to scale
 
 ### Timer B's lost interrupt
 
-Some 6526s lose Timer B's flag when the ICR is read in the cycle in which Timer B underflows.  No later read sees the flag, but if its mask bit is set the interrupt still comes.
+Some 6526s lose Timer B's flag when the ICR is read in the cycle in which Timer B underflows.  Only a read in the very next cycle still sees the flag, but if its mask bit is set the interrupt still comes.
 
 Others keep it.  It comes down to a race inside the chip, so 6526s differ, and even one that normally keeps the flag can lose it now and then.  Of five we compared in the same C64, three lost it and two kept it.
 
-So both are normal for a 6526.  PicoCIA follows the chips that lose the flag.
+So both are normal for a 6526.  PicoCIA follows the chips that lose the flag, unless you've set it to the later timing, which keeps it.
 
 ## The time-of-day clock
 
@@ -225,7 +225,7 @@ Commodore changed the CIA around 1986, so there are two kinds, usually called ol
 | 8521 | The later design, with the same pins |
 | 8520 | The Amiga's version.  Its clock is a 24-bit binary counter in place of BCD time, so it isn't interchangeable with a 6526 |
 
-The main difference is that a new chip's timer interrupts come one cycle sooner.  Most programs never notice, but one that counts cycles very closely can.  PicoCIA behaves like the old kind.
+The main difference is that a new chip's timer interrupts come one cycle sooner.  Most programs never notice, but one that counts cycles very closely can.  PicoCIA behaves like the old kind to begin with, and you can set it to behave like the new kind from [CIAgnostics](ciagnostics.md).
 
 The marking doesn't tell you which kind you have, because some of the new chips were sold as a 6526 or a 6526A.  We have a 6526A from 1986 that's old and two from 1990 that are new.  Wolfgang Lorenz's test programs tell them apart: old chips pass all of his CIA tests, and new ones fail NMI, ICR01, IMR, CIA1TAB and CIA1TA.
 
@@ -255,7 +255,7 @@ The C64 gives a CIA a fixed time to answer a read, and in the tightest one we've
 
 ## Where this comes from
 
-The facts on this page come from our own measurements of 6526s in real C64s, from MOS's data sheet, and from Wolfgang Lorenz's model of the chip and his test programs, which a real 6526 passes.  Where they disagree, we go with the real chip.  The 8521's timing comes from the work of the VICE and reDIP-CIA projects, and the 8520's details from its own data sheet.
+The facts on this page come from our own measurements of 6526s in real C64s, from MOS's data sheet, and from Wolfgang Lorenz's model of the chip and his test programs, which a real 6526 passes.  Where they disagree, we go with the real chip.  The 8521's timing comes from the work of the VICE and reDIP-CIA projects, and from our own measurements of the two CIAs in a C64 made in 1990, and the 8520's details from its own data sheet.
 
 ### How we measure
 
