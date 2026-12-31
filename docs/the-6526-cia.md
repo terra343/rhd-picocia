@@ -158,7 +158,7 @@ Figure 3: /IRQ around a timer underflow in cycle U, drawn by cycle, not to scale
 
 ### Timer B's lost interrupt
 
-Some 6526s lose Timer B's flag when the ICR is read in the cycle in which Timer B underflows.  Only a read in the very next cycle still sees the flag, but if its mask bit is set the interrupt still comes.
+Some 6526s lose Timer B's flag when the ICR is read in the cycle in which Timer B underflows.  Only a read in the very next cycle still sees the flag, and that read stops the interrupt.  Without one, the interrupt still comes if the mask bit is set.
 
 Others keep it.  It comes down to a race inside the chip, so 6526s differ, and even one that normally keeps the flag can lose it now and then.  Of five we compared in the same C64, three lost it and two kept it.
 
