@@ -16,7 +16,7 @@
 <li>Turn the C64 off and fit the cartridge.</li>
 <li>Turn the C64 on and pick CIAgnostics from the cartridge's menu.</li>
 </ol>
-<figure class="shot"><img src="opening.png" width="1416" height="1042" alt="The CIAgnostics opening screen.  Under the PicoCIA logo, U1 and U2 are both PICOCIA with OLD TIMING, the LED is OFF, and it says STARTS BY ITSELF IN 07."><figcaption>The opening screen, with a PicoCIA in each socket.</figcaption></figure>
+<figure class="shot"><img src="opening.png" width="1416" height="1042" alt="The CIAgnostics opening screen.  Under the PicoCIA logo, U1 and U2 are both PICOCIA with OLD TIMING, the LED is OFF, and it says STARTS BY ITSELF IN 07."><figcaption>The opening screen, with a PicoCIA in each socket.  Most of the pictures in this guide still show <code>V1.1.1</code>.</figcaption></figure>
 <h2>The opening screen</h2>
 <p>There's a line for each socket, which tells you what CIAgnostics has found there, and a line for the LED.</p>
 <div class="table-wrap"><table><thead><tr><th>On the screen</th><th>What it means</th></tr></thead><tbody>
@@ -26,6 +26,7 @@
 <tr><td><code>NEW TIMING</code></td><td>It behaves like the later 8521, which was also sold as a 6526 or a 6526A</td></tr>
 <tr><td><code>LED</code></td><td>Whether the LED on your PicoCIA is <code>ON</code> or <code>OFF</code>.  <code>MIXED</code> means that you have two, and only one of them is on</td></tr>
 </tbody></table></div>
+<p>The version is under the logo, and it should say <code>V1.1.1A</code>.  If yours says <code>V1.1.1</code>, it's an earlier copy, so <a href="https://picocia.com/#ciagnostics">download it again</a> to get the newest tests.</p>
 <p>Press <kbd>SPACE</kbd> or <kbd>D</kbd> to go to the menu.  If you don't press anything for 10 seconds, every test runs once by itself.  That way, you can still test a C64 with a dead keyboard.</p>
 </section>
 
@@ -46,7 +47,7 @@
 <li>Type the number of passes, from 1 to 100.  If you don't type one, it's 20, which takes about 7 minutes.</li>
 <li>Press <kbd>RETURN</kbd> to start.</li>
 </ol>
-<figure class="shot"><img src="menu.png" width="1416" height="1042" alt="The CIAgnostics menu.  Run everything has S for a single pass and M for multiple, set to 20 passes.  Run single test lists 13 tests, and five of them have a star."><figcaption>The menu, with every test you can run.</figcaption></figure>
+<figure class="shot"><img src="menu.png" width="1416" height="1042" alt="The CIAgnostics menu.  Run everything has S for a single pass and M for multiple, set to 20 passes.  Run single test lists 13 tests, and six of them have a star."><figcaption>The menu, where you choose what to run.  This picture is from <code>V1.1.1</code>, so tests 14 and 15 aren't on it.</figcaption></figure>
 <h2>The keys</h2>
 <div class="table-wrap"><table><thead><tr><th>To do this</th><th>Press</th></tr></thead><tbody>
 <tr><td>Stop, once the test that's running has finished</td><td><kbd>SPACE</kbd></td></tr>
@@ -59,7 +60,7 @@
 <section id="read" data-slug="read-the-results" data-group="Getting started">
 <h1>Read the results</h1>
 <p class="lead">Every reading is compared with one we took from an original chip in a real C64.</p>
-<figure class="shot"><img src="results.png" width="1416" height="1042" alt="The CIAgnostics test page after one pass.  Every test says OK for U1 and U2, apart from RESET STATE, which says INFO, and two rows that say PART for U1."><figcaption>One pass with a PicoCIA in each socket.  The keyboard plug isn't fitted, so two of U1's tests say <code>PART</code>.</figcaption></figure>
+<figure class="shot"><img src="results.png" width="1416" height="1042" alt="The CIAgnostics test page after five passes.  Every test says OK for U1 and U2, apart from RESET STATE, which says INFO, and two rows that say PART for U1."><figcaption>Five passes with a PicoCIA in each socket.  The keyboard plug isn't fitted, so two of U1's tests say <code>PART</code>.</figcaption></figure>
 <h2>What each word means</h2>
 <div class="table-wrap"><table><thead><tr><th>On the screen</th><th>What it means</th></tr></thead><tbody>
 <tr><td><code>OK</code></td><td>Every reading was right</td></tr>
@@ -120,7 +121,7 @@
 </ol>
 <h2>What each plug is for</h2>
 <div class="table-wrap"><table><thead><tr><th>On the screen</th><th>Where it goes</th><th>What it adds</th></tr></thead><tbody>
-<tr><td><code>USER</code></td><td>The user port</td><td>The serial port tests, and parts of several others.  Start with this one if you only have one</td></tr>
+<tr><td><code>USER</code></td><td>The user port</td><td>The serial port and CNT timing tests, and parts of several others.  Start with this one if you only have one</td></tr>
 <tr><td><code>KEYB</code></td><td>Inside the C64, in place of the keyboard</td><td>U1's port pins, and the timer signals on two of them</td></tr>
 <tr><td><code>CTRL</code></td><td>The joystick ports</td><td>The joystick lines</td></tr>
 <tr><td><code>CASS</code></td><td>The cassette port</td><td>The cassette lines</td></tr>
@@ -141,9 +142,10 @@
 </ol>
 <p>A star beside a test means that it needs the <a href="#plugs">plugs</a> for all of its checks.</p>
 <h2>What you see</h2>
-<p>There's a row for each check inside the test, with the same words as on the <a href="#read">main page</a>.  If one has failed, the latest wrong reading is underneath.</p>
+<p>There's a row for each check inside the test, with the same words as on the <a href="#read">main page</a>.  Some checks say <code>INFO</code>, because they take a reading without marking it right or wrong.  If one has failed, the latest wrong reading is underneath.</p>
 <figure class="shot"><img src="one-test.png" width="1416" height="1042" alt="The CIAgnostics page for one test, ONE-SHOT, after one pass.  Each check inside it says OK for U1 and U2."><figcaption>The one-shot timer test on its own.</figcaption></figure>
 <div class="table-wrap"><table><thead><tr><th>On the screen</th><th>What it means</th></tr></thead><tbody>
+<tr><td><code>INFO 3</code></td><td>Three of the readings in the last pass were different from an original chip's.  A PicoCIA can say this for <code>XT6 ALARM MASK</code> and <code>CT8 SP INT RACES</code>, which are both in our list of <a href="https://picocia.com/#community">known issues</a>, so you don't need to report them</td></tr>
 <tr><td><code>LAST BAD</code></td><td>The check that failed, and on which chip</td></tr>
 <tr><td><code>CASE</code></td><td>Which reading in that check it was</td></tr>
 <tr><td><code>READ</code></td><td>What the chip answered</td></tr>
@@ -191,6 +193,8 @@
 <tr><td>11</td><td><code>TOD ALARM</code></td><td>That the alarm goes off when it should, and not at any other time</td></tr>
 <tr><td>12</td><td><code>SERIAL PORT</code></td><td>That the two chips can send bytes to each other, in both directions</td></tr>
 <tr><td>13</td><td><code>PORTS</code></td><td>That each port pin can be driven and read, including through the plugs</td></tr>
+<tr><td>14</td><td><code>CNT TIMING</code></td><td>That the CNT pin and the serial port do everything in the right cycle</td></tr>
+<tr><td>15</td><td><code>INT TIMING</code></td><td>That the timers' interrupts arrive in the right cycle for the chip's timing, old or new</td></tr>
 </tbody></table></div>
 <p>CIAgnostics only tests the CIAs.  It doesn't test the memory, the graphics or the sound, and it can't help if the C64 is too poorly to start a cartridge.</p>
 <p>There's more about the chip in <a href="https://github.com/theretroloft/rhd-picocia/blob/main/docs/the-6526-cia.md">the 6526 Complex Interface Adapter</a>, and about how we use these tests in <a href="https://github.com/theretroloft/rhd-picocia/blob/main/docs/testing.md">how we test</a>.</p>

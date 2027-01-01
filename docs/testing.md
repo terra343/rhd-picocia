@@ -137,7 +137,7 @@ Wolfgang Lorenz wrote his test suite to help people who were making C64 emulator
 
 [CIAgnostics](ciagnostics.md) is our own test cartridge.  It checks both CIAs and nothing else, and it compares each one with readings we took from original 6526s in number 1, over ten separate power-ons.  For the later chip, it uses readings from the two CIAs in a C64 made in 1990.  It works with original chips as well, so it isn't only for PicoCIA.
 
-Some of its tests send a signal out of one port and check that it arrives at another, so we fit the loopback plugs from a Commodore 586220 diagnostic harness.  With v1.1.1 in both sockets, every test passed with all of the plugs fitted.  It then passed 20 times in a row without the keyboard plug.
+Some of its tests send a signal out of one port and check that it arrives at another, so we fit the loopback plugs from a Commodore 586220 diagnostic harness.  With firmware v1.1.1 in both sockets, every test passed with all of the plugs fitted, and then 20 times in a row without the keyboard plug.  Since then, we've added two tests that check the CNT pin, the serial port and the interrupts to the cycle.  With those in, it's passed five times in a row with the old timing and five with the new.
 
 ## What we haven't tested
 

@@ -3,3 +3,4 @@ dist/
 .astro/
 shots/
 firmware/build*/
+test/cartridge/build*/
